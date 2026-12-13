@@ -99,6 +99,7 @@ set(
   uv/process.cpp
   openssl.cpp
   cadical.cpp
+  core_math.cpp
 )
 
 if(CADICAL_INCLUDE_DIR)

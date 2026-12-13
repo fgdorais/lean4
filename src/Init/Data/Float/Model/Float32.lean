@@ -116,6 +116,12 @@ def fma (a b c : Float32.Model) : Float32.Model :=
   pack (UnpackedFloat.fma Format.binary32 a.unpack b.unpack c.unpack)
 
 /--
+Compute `exp a - 1` for a `Float32.Model`, with a single rounding.
+-/
+def expm1 (a : Float32.Model) : Float32.Model :=
+  pack (UnpackedFloat.expm1 Format.binary32 a.unpack)
+
+/--
 Negate a `Float32.Model`.
 -/
 def neg (a : Float32.Model) : Float32.Model :=

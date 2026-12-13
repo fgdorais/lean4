@@ -3387,6 +3387,7 @@ LEAN_EXPORT uint8_t lean_float_isnan(double a);
 LEAN_EXPORT uint8_t lean_float_isfinite(double a);
 LEAN_EXPORT uint8_t lean_float_isinf(double a);
 LEAN_EXPORT lean_obj_res lean_float_frexp(double a);
+LEAN_EXPORT double lean_float_expm1(double a);
 
 /* Float32 */
 
@@ -3396,6 +3397,7 @@ LEAN_EXPORT uint8_t lean_float32_isnan(float a);
 LEAN_EXPORT uint8_t lean_float32_isfinite(float a);
 LEAN_EXPORT uint8_t lean_float32_isinf(float a);
 LEAN_EXPORT lean_obj_res lean_float32_frexp(float a);
+LEAN_EXPORT float lean_float32_expm1(float a);
 
 /* Boxing primitives */
 

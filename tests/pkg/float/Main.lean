@@ -32,7 +32,7 @@ is ignored since the model does not compute flags. NaN results are compared as a
 class, not bit-for-bit, since the model produces a canonical NaN rather than
 propagating payloads.
 
-The committed vectors come from three suites (one subdirectory each); see
+The committed vectors come from four suites (one subdirectory each); see
 `test-vectors/README.md` for how they are produced. By default only the first 20
 failures are shown; pass `--all` to show them all.
 
@@ -71,6 +71,7 @@ def modelBackend : Backend where
      ("f64_div", f64Check (.binary '/' (modelBinop Float.Model.div))),
      ("f64_sqrt", f64Check (.unary "sqrt" (modelUnop Float.Model.sqrt))),
      ("f64_mulAdd", f64Check (.ternary "fma" (modelTernop Float.Model.fma))),
+     ("f64_expm1", f64Check (.unary "expm1" (modelUnop Float.Model.expm1))),
      ("f64_eq", f64Check (.binary '=' (modelCompare Float.Model.beq))),
      ("f64_le", f64Check (.binary '≤' (modelCompare Float.Model.le))),
      ("f64_lt", f64Check (.binary '<' (modelCompare Float.Model.lt))),
@@ -80,6 +81,7 @@ def modelBackend : Backend where
      ("f32_div", f32Check (.binary '/' (modelBinop32 Float32.Model.div))),
      ("f32_sqrt", f32Check (.unary "sqrt" (modelUnop32 Float32.Model.sqrt))),
      ("f32_mulAdd", f32Check (.ternary "fma" (modelTernop32 Float32.Model.fma))),
+     ("f32_expm1", f32Check (.unary "expm1" (modelUnop32 Float32.Model.expm1))),
      ("f32_eq", f32Check (.binary '=' (modelCompare32 Float32.Model.beq))),
      ("f32_le", f32Check (.binary '≤' (modelCompare32 Float32.Model.le))),
      ("f32_lt", f32Check (.binary '<' (modelCompare32 Float32.Model.lt))),
@@ -110,6 +112,7 @@ def nativeBackend : Backend where
      ("f64_div", f64Check (.binary '/' (nativeBinop Float.div))),
      ("f64_sqrt", f64Check (.unary "sqrt" (nativeUnop Float.sqrt))),
      ("f64_mulAdd", f64Check (.ternary "fma" (nativeTernop Float.fma))),
+     ("f64_expm1", f64Check (.unary "expm1" (nativeUnop Float.expm1))),
      ("f64_eq", f64Check (.binary '=' (nativeCompare Float.beq))),
      ("f64_le", f64Check (.binary '≤' (nativeCompare (fun a b => decide (a ≤ b))))),
      ("f64_lt", f64Check (.binary '<' (nativeCompare (fun a b => decide (a < b))))),
@@ -119,6 +122,7 @@ def nativeBackend : Backend where
      ("f32_div", f32Check (.binary '/' (nativeBinop32 Float32.div))),
      ("f32_sqrt", f32Check (.unary "sqrt" (nativeUnop32 Float32.sqrt))),
      ("f32_mulAdd", f32Check (.ternary "fma" (nativeTernop32 Float32.fma))),
+     ("f32_expm1", f32Check (.unary "expm1" (nativeUnop32 Float32.expm1))),
      ("f32_eq", f32Check (.binary '=' (nativeCompare32 Float32.beq))),
      ("f32_le", f32Check (.binary '≤' (nativeCompare32 (fun a b => decide (a ≤ b))))),
      ("f32_lt", f32Check (.binary '<' (nativeCompare32 (fun a b => decide (a < b))))),

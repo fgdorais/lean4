@@ -443,12 +443,14 @@ This function does not reduce in the kernel. It is implemented in compiled code 
 @[extern "exp2"] opaque Float.exp2 (x : Float) : Float
 /--
 Computes `e^x - 1`, the exponential of a floating-point number minus one. This is more accurate
-than `x.exp - 1` when `x` is close to zero.
+than `x.exp - 1` when `x` is close to zero. The result is correctly rounded.
 
-This function does not reduce in the kernel. It is implemented in compiled code by the C function
-`expm1`.
+This function has a logical model in terms of `Float.Model`. It is implemented in compiled code by
+the C function `lean_float_expm1`, which calls the correctly rounded `cr_expm1` from the CORE-MATH
+project.
 -/
-@[extern "expm1"] opaque Float.expm1 (x : Float) : Float
+@[extern "lean_float_expm1"] def Float.expm1 : Float → Float :=
+  fun a => .ofModel a.toModel.expm1
 /--
 Computes the natural logarithm `ln x` of a floating-point number.
 

@@ -12,6 +12,7 @@ public import Init.Data.Float.Model.Unpacked.Operations.Sub
 public import Init.Data.Float.Model.Unpacked.Operations.Div
 public import Init.Data.Float.Model.Unpacked.Operations.Sqrt
 public import Init.Data.Float.Model.Unpacked.Operations.Fma
+public import Init.Data.Float.Model.Unpacked.Operations.Expm1
 public import Init.Data.Float.Model.Unpacked.Operations.Compare
 public import Init.Data.Float.Model.Unpacked.Operations.MinMax
 public import Init.Data.Float.Model.Unpacked.Operations.Sign
