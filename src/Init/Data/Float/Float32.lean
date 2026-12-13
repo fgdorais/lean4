@@ -444,6 +444,14 @@ This function does not reduce in the kernel. It is implemented in compiled code 
 -/
 @[extern "exp2f"] opaque Float32.exp2 : Float32 → Float32
 /--
+Computes `e^x - 1`, the exponential of a floating-point number minus one. This is more accurate
+than `x.exp - 1` when `x` is close to zero.
+
+This function does not reduce in the kernel. It is implemented in compiled code by the C function
+`expm1f`.
+-/
+@[extern "expm1f"] opaque Float32.expm1 : Float32 → Float32
+/--
 Computes the natural logarithm `ln x` of a floating-point number.
 
 This function does not reduce in the kernel. It is implemented in compiled code by the C function
