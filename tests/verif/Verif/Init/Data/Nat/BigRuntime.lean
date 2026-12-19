@@ -3,6 +3,7 @@ module
 public import Init.Data.Nat.BigRuntime
 public import Verif.Init.Data.Nat.Big.Int
 public import Verif.Init.Data.Nat.Big.Decimal
+public import Verif.Init.Data.Nat.Big.Gcd
 import all Init.Data.ByteArray.Basic
 import all Init.Data.ByteArray.Extra
 import all Init.Data.Repr
@@ -490,15 +491,112 @@ theorem divMod_size_triple (x y : BigNat) (E : Unit → Prop) :
       (size_divMod x y hx hy hxs hok).2⟩, hE⟩⟩
 
 open Std.WP in
-public theorem size_gcd (a b : BigNat) (ha : a.IsNorm) (hb : b.IsNorm)
-    (has : a.bytes.size % 8 = 0) (hbs : b.bytes.size % 8 = 0) (hok : (gcd a b).ok) :
-    (gcd a b).get.bytes.size % 8 = 0 := by
+public theorem size_gcdEuclid (a b : BigNat) (ha : a.IsNorm) (hb : b.IsNorm)
+    (has : a.bytes.size % 8 = 0) (hbs : b.bytes.size % 8 = 0) (hok : (gcdEuclid a b).ok) :
+    (gcdEuclid a b).get.bytes.size % 8 = 0 := by
   refine Res.of_triple (P := fun r : BigNat => r.bytes.size % 8 = 0) ?_ hok
-  vcgen [gcd, divMod_size_triple] invariants
+  vcgen [gcdEuclid, divMod_size_triple] invariants
   | inv1 => WhileInvariant.mk fun _ (s : BigNat × BigNat) =>
       s.1.IsNorm ∧ s.2.IsNorm ∧ s.1.bytes.size % 8 = 0 ∧ s.2.bytes.size % 8 = 0
   | inv2 => .ofMeasure fun (s : BigNat × BigNat) => s.2.val
   with finish
+
+public theorem size_mulSubMul (x y : BigNat) (a b : UInt64) (r : BigNat)
+    (h : mulSubMul x y a b = some r) : r.bytes.size % 8 = 0 := by
+  unfold mulSubMul at h
+  split at h
+  case isFalse => exact absurd h (by simp)
+  dsimp only at h
+  split at h
+  case isFalse => exact absurd h (by simp)
+  cases h
+  exact BigNat.size_normalize _
+
+public theorem size_lehmerStep (a b : BigNat) (p : BigNat × BigNat) (h : lehmerStep a b = some p) :
+    p.1.bytes.size % 8 = 0 ∧ p.2.bytes.size % 8 = 0 := by
+  have app : ∀ S, applyW S a b = some p → p.1.bytes.size % 8 = 0 ∧ p.2.bytes.size % 8 = 0 := by
+    intro S h
+    revert h
+    unfold applyW
+    cases S.neg <;> simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte] <;>
+      rcases hx : mulSubMul _ _ _ _ with _ | x <;> simp only [reduceCtorEq, false_implies] <;>
+      rcases hy : mulSubMul _ _ _ _ with _ | y <;> simp only [reduceCtorEq, Option.some.injEq] <;>
+      intro h <;> (try exact h.elim) <;> subst h <;>
+      exact ⟨size_mulSubMul _ _ _ _ _ hx, size_mulSubMul _ _ _ _ _ hy⟩
+  have cof : ∀ m, tryCof a b m = some p → p.1.bytes.size % 8 = 0 ∧ p.2.bytes.size % 8 = 0 := by
+    intro m h
+    unfold tryCof at h
+    split at h
+    · exact app _ h
+    · exact absurd h (by simp)
+  unfold lehmerStep at h
+  dsimp only at h
+  split at h
+  · next _ q hq => rw [Option.some.injEq] at h; subst h; exact cof _ hq
+  · exact cof _ h
+
+public theorem size_gcdStep (a b : BigNat) (ha : a.IsNorm) (hb : b.IsNorm)
+    (has : a.bytes.size % 8 = 0) (hbs : b.bytes.size % 8 = 0) (hok : (gcdStep a b).ok) :
+    (gcdStep a b).get.1.bytes.size % 8 = 0 ∧ (gcdStep a b).get.2.bytes.size % 8 = 0 := by
+  revert hok
+  unfold gcdStep
+  split
+  · intro _; exact ⟨hbs, has⟩
+  · split
+    · rename_i x y hl
+      have := size_lehmerStep a b (x, y) hl
+      split
+      · intro _
+        rw [Res.pure_get]
+        split
+        · exact ⟨this.2, this.1⟩
+        · exact this
+      · intro hok
+        exact ⟨hbs, (size_divMod a b ha hb has hok.1).2⟩
+    · intro hok
+      exact ⟨hbs, (size_divMod a b ha hb has hok.1).2⟩
+
+open Std.WP in
+theorem gcdStep_size_triple (x y : BigNat) (E : Unit → Prop) :
+    ⦃ x.IsNorm ∧ y.IsNorm ∧ 0 < y.val ∧ x.bytes.size % 8 = 0 ∧ y.bytes.size % 8 = 0 ∧
+      (¬(gcdStep x y).ok → E ()) ⦄ gcdStep x y
+    ⦃ fun r => GcdStepOK x y r ∧ r.1.bytes.size % 8 = 0 ∧ r.2.bytes.size % 8 = 0; E ⦄ :=
+  ⟨fun ⟨hx, hy, hy0, hxs, hys, hE⟩ => (Res.wp_apply_eq ..).mpr ⟨fun hok =>
+    ⟨gcdStep_spec x y hx hy hy0 hok, size_gcdStep x y hx hy hxs hys hok⟩, hE⟩⟩
+
+public theorem size_gcd2 (f : Nat) (ah al bh bl : UInt64) :
+    (gcd2 f ah al bh bl).get.bytes.size % 8 = 0 := by
+  induction f generalizing ah al bh bl with
+  | zero =>
+    unfold gcd2
+    exact size_gcdEuclid _ _ (val_ofUInt64x2 ah al).2 (val_ofUInt64x2 bh bl).2 (BigNat.size_normalize _)
+      (BigNat.size_normalize _) (gcd2_ok 0 ah al bh bl)
+  | succ f ih =>
+    unfold gcd2
+    split
+    · split
+      · exact BigNat.size_normalize _
+      · exact BigNat.size_ofUInt64 _
+    · split
+      · exact ih _ _ _ _
+      · exact ih _ _ _ _
+
+open Std.WP in
+theorem gcd2_size_triple (f : Nat) (ah al bh bl : UInt64) (E : Unit → Prop) :
+    ⦃ True ⦄ gcd2 f ah al bh bl ⦃ fun r => r.bytes.size % 8 = 0; E ⦄ :=
+  ⟨fun _ => (Res.wp_apply_eq ..).mpr ⟨fun _ => size_gcd2 f ah al bh bl,
+    fun h => absurd (gcd2_ok f ah al bh bl) h⟩⟩
+
+open Std.WP in
+public theorem size_gcd (a b : BigNat) (ha : a.IsNorm) (hb : b.IsNorm)
+    (has : a.bytes.size % 8 = 0) (hbs : b.bytes.size % 8 = 0) (hok : (gcd a b).ok) :
+    (gcd a b).get.bytes.size % 8 = 0 := by
+  refine Res.of_triple (P := fun r : BigNat => r.bytes.size % 8 = 0) ?_ hok
+  vcgen [gcd, gcdStep_size_triple, divMod_size_triple, gcd2_size_triple] invariants
+  | inv1 => WhileInvariant.mk fun _ (s : BigNat × BigNat) =>
+      s.1.IsNorm ∧ s.2.IsNorm ∧ s.1.bytes.size % 8 = 0 ∧ s.2.bytes.size % 8 = 0
+  | inv2 => .ofMeasure fun (s : BigNat × BigNat) => s.2.val
+  with finish [GcdStepOK, pos_of_usize_gt_two]
 
 public theorem size_powLoop (base : BigNat) (e : USize) (acc : BigNat)
     (hacc : acc.bytes.size % 8 = 0) : (powLoop base e acc).get.bytes.size % 8 = 0 := by
